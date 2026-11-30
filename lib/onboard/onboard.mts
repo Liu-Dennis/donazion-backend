@@ -1,43 +1,36 @@
-import mysql, { Pool } from "mysql2"
+// import mysql, { Pool } from "mysql2"
+import mysql, { Pool } from "mysql2/promise"
 import { UserDonationCenter } from "../shared/Types.js"
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda"
 
 const isOrg = async (id: string): Promise<boolean> => {
-  return new Promise((resolve, reject) => {
-    pool.query(
+  try {
+    const [rows] = await pool.query(
       "SELECT * FROM calc.Organization WHERE orgo_user = ?",
       [id],
-      (err, rows) => {
-        if (err) {
-          reject(err)
-        }
-        if (rows) {
-          resolve(false)
-        } else {
-          resolve(true)
-        }
-      },
     )
-  })
+    console.log(JSON.stringify(rows))
+    return Array.isArray(rows) && rows.length > 0 ? true : false
+  } catch (error) {
+    throw new Error("Failed accessing database", {
+      cause: error,
+    })
+  }
 }
 
 const isOnboarded = async (id: string): Promise<boolean> => {
-  return new Promise((resolve, reject) => {
-    pool.query(
+  try {
+    const [rows] = await pool.query(
       "SELECT * FROM calc.DonationCenter WHERE dc_id = ?",
       [id],
-      (err, rows) => {
-        if (err) {
-          reject(err)
-        }
-        if (Array.isArray(rows) && rows.length > 0) {
-          resolve(true)
-        } else {
-          resolve(false)
-        }
-      },
     )
-  })
+    console.log(JSON.stringify(rows))
+    return Array.isArray(rows) && rows.length > 0 ? true : false
+  } catch (error) {
+    throw new Error("Failed accessing database", {
+      cause: error,
+    })
+  }
 }
 
 const validateJSON = (obj: unknown): obj is UserDonationCenter => {
@@ -74,8 +67,6 @@ export const handler = async (
 ): Promise<APIGatewayProxyResult> => {
   // This is behind auth, this should never fail
   const reqId: string = event.requestContext.authorizer!.claims.sub
-  const orgStatus: boolean = await isOrg(reqId)
-  const onboardStatus: boolean = await isOnboarded(reqId)
   let body: UserDonationCenter
 
   try {
@@ -101,36 +92,43 @@ export const handler = async (
     }
   }
 
-  if (orgStatus || onboardStatus) {
+  try {
+    const orgStatus: boolean = await isOrg(reqId)
+    const onboardStatus: boolean = await isOnboarded(reqId)
+    if (orgStatus || onboardStatus) {
+      return {
+        statusCode: 400,
+        headers,
+        body: JSON.stringify({ message: "User not eligible" }),
+      }
+    }
+  } catch (error) {
     return {
-      statusCode: 400,
+      statusCode: 500,
       headers,
-      body: JSON.stringify({ message: "User not eligible" }),
+      body: JSON.stringify({ message: "Unable to get user identity", error }),
     }
   }
 
   // console.log(JSON.stringify(event, null, 2))
 
   try {
-    await new Promise<void>((resolve, reject) => {
-      pool.query(
-        `INSERT INTO DonationCenter 
+    await pool.query(
+      `INSERT INTO DonationCenter 
         (dc_id, orgo_id, dc_name, dc_address, dc_city, dc_state, dc_zipcode, dc_latitude, dc_longitude)
         VALUES (?,?,?,?,?,?,?,?,?)`,
-        [
-          reqId,
-          "0",
-          body.name,
-          body.address,
-          body.city,
-          body.state,
-          body.zipcode,
-          body.lat,
-          body.long,
-        ],
-        (err) => (err ? reject(err) : resolve()),
-      )
-    })
+      [
+        reqId,
+        "0",
+        body.name,
+        body.address,
+        body.city,
+        body.state,
+        body.zipcode,
+        body.lat,
+        body.long,
+      ],
+    )
   } catch (error) {
     console.log(JSON.stringify(error, null, 2))
     return {
@@ -139,6 +137,7 @@ export const handler = async (
       body: JSON.stringify({ message: "Database error" }),
     }
   }
+
   return {
     statusCode: 200,
     headers,
