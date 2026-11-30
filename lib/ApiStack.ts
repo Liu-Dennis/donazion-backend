@@ -67,6 +67,7 @@ export class ApiStack extends cdk.Stack {
     const onboardResource = mainResource.addResource('onboard')
     const dc_showdashboard = mainResource.addResource('dcShowDash')
     const donate = mainResource.addResource('donate')
+    const dc_listinventory = mainResource.addResource('dcListInventory')
 
     // Add a POST method to the '/api/example' resource
     const example_lambda_fnc = new lambdaNodejs.NodejsFunction(this, 'ExampleFunction', {
@@ -129,6 +130,16 @@ export class ApiStack extends cdk.Stack {
       securityGroups: [securityGroup],
       timeout: Duration.seconds(15),
     })
+
+    const dc_listinventory_fcn = new lambdaNodejs.NodejsFunction(this, 'dc_listinventory',{
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'handler',
+      entry: path.join(__dirname, 'dc_listinventory', 'dc_listinventory.mjs'),
+      vpc: vpc,
+      environment: db_env,
+      securityGroups: [securityGroup],
+      timeout: Duration.seconds(15),
+    })
     
     //Authentication user protocals
     const auth = new apigw.CognitoUserPoolsAuthorizer(this, 'DonazionUserAuthorizer', {
@@ -159,6 +170,11 @@ export class ApiStack extends cdk.Stack {
     })
 
     donate.addMethod('POST', new apigw.LambdaIntegration(donate_fnc), {
+    })
+
+    dc_listinventory.addMethod('POST', new apigw.LambdaIntegration(dc_listinventory_fcn), {
+      authorizer: auth,
+      authorizationType: apigw.AuthorizationType.COGNITO
     })
   }
 }
