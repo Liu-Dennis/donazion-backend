@@ -31,10 +31,9 @@ export const handler = async (event: any): Promise<InventoryInfo[] | any | undef
             return new Promise ((resolve, reject) => {
                 const selectQuery = "SELECT Item.item_name as name, Category.cat_name as category, ItemInstance.inst_value as value, ItemInstance.inst_qty as quantity " +
                 "FROM DonationCenter JOIN ItemInstance ON DonationCenter.dc_id = ItemInstance.dc_id JOIN Item ON ItemInstance.item_id = Item.item_id JOIN Category ON Item.cat_id = Category.cat_id " +
-                "WHERE DonationCenter.dc_id = ? AND ItemInstance.inst_wishliststatus IS NULL " +
-                "GROUP BY Category.cat_id, Category.cat_name " + 
+                "WHERE DonationCenter.dc_id = ? AND ItemInstance.inst_wishliststatus IS NULL " + 
                 "LIMIT ? " + 
-                "OFFSET ?" 
+                "OFFSET ?;" 
                 pool.query(selectQuery, [userId, displayCount, offset], (error, queryResults) => {
                     if (error) return reject(error)
                     if(Array.isArray(queryResults) && queryResults.length >= 1){
