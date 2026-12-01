@@ -11,7 +11,7 @@ export const handler = async (event: any): Promise<String | any | undefined> => 
     let code
     let result
 
-    console.log("Programming is a sin")
+    //console.log("Programming is a sin")
 
     try {
         //currenlt let for testing, reset later
@@ -23,27 +23,20 @@ export const handler = async (event: any): Promise<String | any | undefined> => 
             return new Promise((resolve, reject) => {
                 const selectQuery = "DELETE FROM DonationCenter WHERE DonationCenter.dc_id = ?"
                 pool.query<mysql.ResultSetHeader>(selectQuery, [userId], (error, results) => {
-                    //console.log(error)
-                    //console.log(results)
                     if (error) {
-                        code = 400
                         return reject(error)
                     }
                     if (results.affectedRows > 1){
-                        code = 400
                         return resolve("Error: Multiple Donation Centers Deleted")
-                    } else if (results.affectedRows == 1){
-                        code = 200
+                    } else if (results.affectedRows == 1){ 
                         return resolve(results)
                     } else {
-                        code = 400
                         return resolve(undefined)
                     }
                 })
             })
         }
-        const deleteDCRes = await deleteDC()
-        result = deleteDCRes
+        result = await deleteDC()
         code = 200
     } catch (error) {
         code = 400
