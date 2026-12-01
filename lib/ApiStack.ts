@@ -134,7 +134,7 @@ export class ApiStack extends cdk.Stack {
     const dc_listinventory_fcn = new lambdaNodejs.NodejsFunction(this, 'dc_listinventory',{
       runtime: lambda.Runtime.NODEJS_22_X,
       handler: 'handler',
-      entry: path.join(__dirname, 'dc_listinventory', 'dc_listinventory.mjs'),
+      entry: path.join(__dirname, 'dc_listinventory', 'dc_listinventory.mts'),
       vpc: vpc,
       environment: db_env,
       securityGroups: [securityGroup],
