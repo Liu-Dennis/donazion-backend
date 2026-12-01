@@ -58,9 +58,11 @@ export const handler = async (event: any): Promise<donationCenterInfo[] | any | 
         statusCode: code,
         headers: {
             "Access-Control-Allow-Origin": "*",
-            "Access-Control-Allow-Headers": "Content-Type,Authorization",
+            "Access-Control-Allow-Headers": "Content-Type",
             "Access-Control-Allow-Methods": "OPTIONS,POST"
         },
         body: JSON.stringify(results)
     }
+
+    return response
 }
