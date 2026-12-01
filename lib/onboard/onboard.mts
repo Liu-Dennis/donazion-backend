@@ -3,6 +3,19 @@ import mysql, { Pool } from "mysql2/promise"
 import { UserDonationCenter } from "../shared/Types.js"
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda"
 
+const headers = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "Content-Type,Authorization",
+  "Access-Control-Allow-Methods": "OPTIONS,POST",
+}
+
+export const pool: Pool = mysql.createPool({
+  host: process.env.RDS_HOST!,
+  user: process.env.RDS_USER!,
+  password: process.env.RDS_PASSWORD!,
+  database: process.env.RDS_DATABASE!,
+})
+
 const isOrg = async (id: string): Promise<boolean> => {
   try {
     const [rows] = await pool.query(
@@ -47,19 +60,6 @@ const validateJSON = (obj: unknown): obj is UserDonationCenter => {
     typeof data.long === "number"
   )
 }
-
-const headers = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "Content-Type,Authorization",
-  "Access-Control-Allow-Methods": "OPTIONS,POST",
-}
-
-export const pool: Pool = mysql.createPool({
-  host: process.env.RDS_HOST!,
-  user: process.env.RDS_USER!,
-  password: process.env.RDS_PASSWORD!,
-  database: process.env.RDS_DATABASE!,
-})
 
 // check if user is a org, if so deny else create db entry
 export const handler = async (
@@ -134,7 +134,7 @@ export const handler = async (
     return {
       statusCode: 500,
       headers,
-      body: JSON.stringify({ message: "Database error" }),
+      body: JSON.stringify({ message: "Database insert error" }),
     }
   }
 
