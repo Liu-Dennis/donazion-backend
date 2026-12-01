@@ -1,12 +1,12 @@
-// import mysql, { Pool } from "mysql2"
 import mysql, { Pool } from "mysql2/promise"
 import { UserDonationCenter } from "../shared/Types.js"
+import { isOrg, isOnboarded } from "../shared/Methods.js"
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda"
 
 const headers = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "Content-Type,Authorization",
-  "Access-Control-Allow-Methods": "OPTIONS,POST",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
+  "Access-Control-Allow-Methods": "OPTIONS, POST",
 }
 
 export const pool: Pool = mysql.createPool({
@@ -15,36 +15,6 @@ export const pool: Pool = mysql.createPool({
   password: process.env.RDS_PASSWORD!,
   database: process.env.RDS_DATABASE!,
 })
-
-const isOrg = async (id: string): Promise<boolean> => {
-  try {
-    const [rows] = await pool.query(
-      "SELECT * FROM calc.Organization WHERE orgo_user = ?",
-      [id],
-    )
-    console.log(JSON.stringify(rows))
-    return Array.isArray(rows) && rows.length > 0 ? true : false
-  } catch (error) {
-    throw new Error("Failed accessing database", {
-      cause: error,
-    })
-  }
-}
-
-const isOnboarded = async (id: string): Promise<boolean> => {
-  try {
-    const [rows] = await pool.query(
-      "SELECT * FROM calc.DonationCenter WHERE dc_id = ?",
-      [id],
-    )
-    console.log(JSON.stringify(rows))
-    return Array.isArray(rows) && rows.length > 0 ? true : false
-  } catch (error) {
-    throw new Error("Failed accessing database", {
-      cause: error,
-    })
-  }
-}
 
 const validateJSON = (obj: unknown): obj is UserDonationCenter => {
   if (typeof obj !== "object" || obj === null) return false
@@ -61,7 +31,6 @@ const validateJSON = (obj: unknown): obj is UserDonationCenter => {
   )
 }
 
-// check if user is a org, if so deny else create db entry
 export const handler = async (
   event: APIGatewayProxyEvent,
 ): Promise<APIGatewayProxyResult> => {
@@ -92,9 +61,10 @@ export const handler = async (
     }
   }
 
+  // check if account already exists
   try {
-    const orgStatus: boolean = await isOrg(reqId)
-    const onboardStatus: boolean = await isOnboarded(reqId)
+    const orgStatus: boolean = await isOrg(reqId, pool)
+    const onboardStatus: boolean = await isOnboarded(reqId, pool)
     if (orgStatus || onboardStatus) {
       return {
         statusCode: 400,
@@ -110,8 +80,7 @@ export const handler = async (
     }
   }
 
-  // console.log(JSON.stringify(event, null, 2))
-
+  // insert acc into db
   try {
     await pool.query(
       `INSERT INTO DonationCenter 
@@ -138,6 +107,7 @@ export const handler = async (
     }
   }
 
+  // done
   return {
     statusCode: 200,
     headers,
