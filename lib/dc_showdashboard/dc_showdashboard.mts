@@ -114,13 +114,10 @@ export const handler = async (event: any): Promise<DatabaseDonationCenter | any 
     }
     const getCategoriesWishlistCount = () => {
       return new Promise((resolve, reject) => {
-        const selectQuery = "SELECT COALESCE(COUNT(ItemInstance.inst_wishliststatus), 0) AS cat_wishlistCount FROM DonationCenter LEFT JOIN ItemInstance ON DonationCenter.dc_id = ItemInstance.dc_id LEFT JOIN Item ON ItemInstance.item_id = Item.item_id LEFT JOIN Category ON Item.cat_id = Category.cat_id WHERE DonationCenter.dc_id = ? GROUP BY Category.cat_id, Category.cat_name"
-        //the SQL query is both beautiful, and horrifying, to be hold
-        pool.query(selectQuery, [userId], (error,results) => {
+        const selectQuery = "SELECT COALESCE(COUNT(WishlistItem.item_id), 0) AS cat_wishlistCount FROM DonationCenter LEFT JOIN WishlistItem ON DonationCenter.dc_id = WishlistItem.dc_id LEFT JOIN Item ON WishlistItem.item_id = Item.item_id LEFT JOIN Category ON Item.cat_id = Category.cat_id WHERE DonationCenter.dc_id = ? GROUP BY Category.cat_id"
+        pool.query(selectQuery, [userId], (error, results) => {
           if(error){ return reject(error)}
-          if(Array.isArray(results) && results.length >= 1){
-            //const catItemVals: categoryNameItemVal = results as categoryNameItemVal
-            //const resultValues: grandValue[]
+          if(Array.isArray(results)){
             return resolve(results || [])
           } else {
             return resolve([])
