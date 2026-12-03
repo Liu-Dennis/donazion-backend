@@ -201,8 +201,8 @@ export class ApiStack extends cdk.Stack {
 
     donor_listdonationcenter.addMethod('POST', new apigw.LambdaIntegration(donor_listdonationcenter_fcn), {
     })
-    
-    donor_listdonationcenter.addMethod('POST', new apigw.LambdaIntegration(donor_searchwishlist_fcn), {
+
+    donor_searchwishlist.addMethod('POST', new apigw.LambdaIntegration(donor_searchwishlist_fcn), {
     })
   }
 }

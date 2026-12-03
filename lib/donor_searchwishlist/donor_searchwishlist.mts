@@ -26,8 +26,8 @@ export const handler = async (event: any): Promise<donationCenterInfo | any | un
             return new Promise((resolve, reject) => {
                 const selectQuery = "SELECT DonationCenter.dc_name as name, DonationCenter.dc_address as streetAddress, DonationCenter.dc_city as city, DonationCenter.dc_state as state, DonationCenter.dc_zipcode as zipcode, DonationCenter.dc_latitude as latitude, DonationCenter.dc_longitude as longitude "+ 
                 "FROM Item " +
-                "JOIN Item.item_id = WishlistItem.item_id AND WishlistItem.dc_id = DonationCenter.dc_id " +
-                "WHERE Item.name = ?"
+                "JOIN Item.item_id = WishlistItem.item_id JOIN WishlistItem.dc_id = DonationCenter.dc_id " +
+                "WHERE Item.item_name = ?"
                 pool.query(selectQuery, [wishlistItem], (error, queryResults) => {
                     if(error) return reject(error)
                     if(Array.isArray(queryResults)){
