@@ -69,6 +69,7 @@ export class ApiStack extends cdk.Stack {
     const donate = mainResource.addResource('donate')
     const dc_listinventory = mainResource.addResource('dcListInventory')
     const donor_listdonationcenter = mainResource.addResource('donorListDonationCenter')
+    const removeCategoryItem = mainResource.addResource('removeCategoryItem')
 
     // Add a POST method to the '/api/example' resource
     const example_lambda_fnc = new lambdaNodejs.NodejsFunction(this, 'ExampleFunction', {
@@ -152,6 +153,15 @@ export class ApiStack extends cdk.Stack {
       timeout: Duration.seconds(15),
     })
     
+    const removeCategoryItem_fcn = new lambdaNodejs.NodejsFunction(this, 'removeCategoryItem', {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'handler',
+      entry: path.join(__dirname, 'removeCategoryItem', 'removeCategoryItemLambda.mjs'),
+      vpc: vpc,
+      environment: db_env,
+      securityGroups: [securityGroup],
+      timeout: Duration.seconds(3),
+    })
     
     //Authentication user protocals
     const auth = new apigw.CognitoUserPoolsAuthorizer(this, 'DonazionUserAuthorizer', {
@@ -185,6 +195,11 @@ export class ApiStack extends cdk.Stack {
     })
 
     dc_listinventory.addMethod('POST', new apigw.LambdaIntegration(dc_listinventory_fcn), {
+      authorizer: auth,
+      authorizationType: apigw.AuthorizationType.COGNITO
+    })
+
+    removeCategoryItem.addMethod('POST', new apigw.LambdaIntegration(removeCategoryItem_fcn), {
       authorizer: auth,
       authorizationType: apigw.AuthorizationType.COGNITO
     })
