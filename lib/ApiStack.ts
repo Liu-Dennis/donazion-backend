@@ -72,6 +72,7 @@ export class ApiStack extends cdk.Stack {
     const donor_listdonationcenter = mainResource.addResource('donorListDonationCenter')
     const donor_searchwishlist = mainResource.addResource('donorSearchWishlist')
     const removeCategoryItem = mainResource.addResource('removeCategoryItem')
+    const donor_getbyzip = mainResource.addResource('getByZip')
 
     // Add a POST method to the '/api/example' resource
     const example_lambda_fnc = new lambdaNodejs.NodejsFunction(this, 'ExampleFunction', {
@@ -173,6 +174,7 @@ export class ApiStack extends cdk.Stack {
       securityGroups: [securityGroup],
       timeout: Duration.seconds(15),
     })
+
     const removeCategoryItem_fcn = new lambdaNodejs.NodejsFunction(this, 'removeCategoryItem', {
       runtime: lambda.Runtime.NODEJS_22_X,
       handler: 'handler',
@@ -181,6 +183,16 @@ export class ApiStack extends cdk.Stack {
       environment: db_env,
       securityGroups: [securityGroup],
       timeout: Duration.seconds(3),
+    })
+
+    const donor_getbyzip_fcn = new lambdaNodejs.NodejsFunction(this, 'donor_getbyzip',{
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'handler',
+      entry: path.join(__dirname, 'donor_getbyzip', 'donor_getbyzip.mts'),
+      vpc: vpc,
+      environment: db_env,
+      securityGroups: [securityGroup],
+      timeout: Duration.seconds(15),
     })
     
     //Authentication user protocals
@@ -233,6 +245,8 @@ export class ApiStack extends cdk.Stack {
     })
 
     donor_searchwishlist.addMethod('POST', new apigw.LambdaIntegration(donor_searchwishlist_fcn), {
+    })
+    donor_getbyzip.addMethod('POST', new apigw.LambdaIntegration(donor_getbyzip_fcn), {
     })
   }
 }
