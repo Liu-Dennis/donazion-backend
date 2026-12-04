@@ -74,13 +74,14 @@ export const handler = async (
     GROUP BY DonationCenter.dc_id
     LIMIT ? OFFSET ?;
     `,
-      [reqId, body.limit + 1, body.offset],
+      [reqId, Number(params_limit) + 1, Number(params_offset)],
     )
 
+    const hasMore = rows.length < Number(params_limit) + 1 ? false : true
     // done
     return respond({
-      donationCenters: rows.slice(0, -1),
-      hasMore: rows.length < body.limit + 1 ? false : true,
+      donationCenters: (hasMore ? rows.slice(0, -1) : rows),
+      hasMore,
     })
   } catch (error) {
     console.log(error)
