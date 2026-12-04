@@ -8,6 +8,7 @@ import * as ec2 from 'aws-cdk-lib/aws-ec2'
 import { Duration } from 'aws-cdk-lib'
 import * as cognito from "aws-cdk-lib/aws-cognito"
 import 'dotenv/config';
+import { handler } from './dc_showdashboard/dc_showdashboard.mjs';
 
 export class ApiStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
@@ -62,15 +63,10 @@ export class ApiStack extends cdk.Stack {
     const mainResource = api_endpoint.root.addResource('api')
     const exampleResource = mainResource.addResource('example')
     const uploadCategoryItemResource = mainResource.addResource('uploadCategoryItem')
-    const orgAddCatResource = mainResource.addResource('orgAddCat')
-    const orgRemoveCatResource = mainResource.addResource('orgRemoveCat')
-    const orgListCatResource = mainResource.addResource('orgListCat')
-    const orgListCatItemsResource = mainResource.addResource('orgListCatItems')
-    const orgListDCResource = mainResource.addResource('orgListDC')
+    const addCatResource = mainResource.addResource('addCat')
     const onboardResource = mainResource.addResource('onboard')
     const dc_showdashboard = mainResource.addResource('dcShowDash')
     const donate = mainResource.addResource('donate')
-
 
     // Add a POST method to the '/api/example' resource
     const example_lambda_fnc = new lambdaNodejs.NodejsFunction(this, 'ExampleFunction', {
@@ -104,54 +100,14 @@ export class ApiStack extends cdk.Stack {
       timeout: Duration.seconds(3)
     })
 
-    const orgAddCat_fcn = new lambdaNodejs.NodejsFunction(this, 'addCategory', {
+    const addCat_fcn = new lambdaNodejs.NodejsFunction(this, 'addCategory', {
       runtime: lambda.Runtime.NODEJS_22_X,
       handler: 'handler',
-      entry: path.join(__dirname, 'orgDashboard', 'addCategory', 'addCategory.mts'),
+      entry: path.join(__dirname, 'addCategory', 'addCatLambda.mjs'),
       vpc: vpc,
       environment: db_env,
       securityGroups: [securityGroup],
       timeout: Duration.seconds(3),
-    })
-
-    const orgRemoveCategory_fcn = new lambdaNodejs.NodejsFunction(this, 'orgRemoveCategory',{
-      runtime: lambda.Runtime.NODEJS_22_X,
-      handler: 'handler',
-      entry: path.join(__dirname, 'orgDashboard', 'removeCategory', 'removeCategory.mts'),
-      vpc: vpc,
-      environment: db_env,
-      securityGroups: [securityGroup],
-      timeout: Duration.seconds(3)
-    })
-
-    const orgListCat_fcn = new lambdaNodejs.NodejsFunction(this, 'orgListCat',{
-      runtime: lambda.Runtime.NODEJS_22_X,
-      handler: 'handler',
-      entry: path.join(__dirname, 'orgDashboard', 'listCategories', 'listCategories.mts'),
-      vpc: vpc,
-      environment: db_env,
-      securityGroups: [securityGroup],
-      timeout: Duration.seconds(3)
-    })
-
-    const orgListCatItems_fcn = new lambdaNodejs.NodejsFunction(this, 'orgListCatItems',{
-      runtime: lambda.Runtime.NODEJS_22_X,
-      handler: 'handler',
-      entry: path.join(__dirname, 'orgDashboard', 'listCategoryItems', 'listCategoryItems.mts'),
-      vpc: vpc,
-      environment: db_env,
-      securityGroups: [securityGroup],
-      timeout: Duration.seconds(3)
-    })
-
-    const orgListDC_fcn = new lambdaNodejs.NodejsFunction(this, 'orgListDC',{
-      runtime: lambda.Runtime.NODEJS_22_X,
-      handler: 'handler',
-      entry: path.join(__dirname, 'orgDashboard', 'listDC', 'listDC.mts'),
-      vpc: vpc,
-      environment: db_env,
-      securityGroups: [securityGroup],
-      timeout: Duration.seconds(3)
     })
         
     const showdc_dashboard_fcn = new lambdaNodejs.NodejsFunction(this, 'dc_showdashboard', {
@@ -187,27 +143,7 @@ export class ApiStack extends cdk.Stack {
       authorizationType: apigw.AuthorizationType.COGNITO
     })
 
-    orgAddCatResource.addMethod('POST', new apigw.LambdaIntegration(orgAddCat_fcn), {
-      authorizer: auth,
-      authorizationType: apigw.AuthorizationType.COGNITO
-    })
-
-    orgRemoveCatResource.addMethod('POST', new apigw.LambdaIntegration(orgRemoveCategory_fcn), {
-      authorizer: auth,
-      authorizationType: apigw.AuthorizationType.COGNITO
-    })
-
-    orgListCatResource.addMethod('GET', new apigw.LambdaIntegration(orgListCat_fcn), {
-      authorizer: auth,
-      authorizationType: apigw.AuthorizationType.COGNITO
-    })
-
-    orgListCatItemsResource.addMethod('POST', new apigw.LambdaIntegration(orgListCatItems_fcn), {
-      authorizer: auth,
-      authorizationType: apigw.AuthorizationType.COGNITO
-    })
-
-    orgListDCResource.addMethod('POST', new apigw.LambdaIntegration(orgListDC_fcn), {
+    addCatResource.addMethod('POST', new apigw.LambdaIntegration(addCat_fcn), {
       authorizer: auth,
       authorizationType: apigw.AuthorizationType.COGNITO
     })
