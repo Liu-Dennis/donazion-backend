@@ -19,10 +19,10 @@ const respond = (
   }
 }
 
-interface paginationBody {
-  limit: number
-  offset: number
-}
+// interface paginationBody {
+//   limit: number
+//   offset: number
+// }
 
 interface OrgDonationCenter extends RowDataPacket {
   dc_id: string
@@ -42,7 +42,6 @@ export const handler = async (
 ): Promise<APIGatewayProxyResult> => {
   // This is behind auth, this should never fail
   const reqId: string = event.requestContext.authorizer!.claims.sub
-  let body: paginationBody
 
   // check if org
   try {
@@ -55,14 +54,11 @@ export const handler = async (
     return respond({ message: "Error identifying user" }, 500)
   }
 
-  try {
-    body = JSON.parse(event.body!)
-  } catch (error) {
-    console.log(error)
-    return respond({ message: "Error parsing JSON body" }, 500)
-  }
+  // if missing or empty name
+  const params_limit = event.queryStringParameters?.limit ?? 10
+  const params_offset = event.queryStringParameters?.offset ?? 0
 
-  if (typeof body.limit !== "number" || typeof body.offset !== "number") {
+  if (isNaN(Number(params_limit)) || isNaN(Number(params_offset))) {
     return respond({ message: "Invalid limit or offset" }, 500)
   }
 

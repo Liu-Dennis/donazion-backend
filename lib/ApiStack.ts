@@ -202,12 +202,12 @@ export class ApiStack extends cdk.Stack {
       authorizationType: apigw.AuthorizationType.COGNITO
     })
 
-    orgListCatItemsResource.addMethod('POST', new apigw.LambdaIntegration(orgListCatItems_fcn), {
+    orgListCatItemsResource.addMethod('GET', new apigw.LambdaIntegration(orgListCatItems_fcn), {
       authorizer: auth,
       authorizationType: apigw.AuthorizationType.COGNITO
     })
 
-    orgListDCResource.addMethod('POST', new apigw.LambdaIntegration(orgListDC_fcn), {
+    orgListDCResource.addMethod('GET', new apigw.LambdaIntegration(orgListDC_fcn), {
       authorizer: auth,
       authorizationType: apigw.AuthorizationType.COGNITO
     })
