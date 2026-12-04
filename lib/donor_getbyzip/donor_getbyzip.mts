@@ -16,13 +16,16 @@ export const handler = async (event: any): Promise<locationInfo[] | any | []> =>
     let code
     let results
     try {
-        const zip: number = JSON.parse(event.body).zip
+        //console.log(event.body)
+        const zip: number = Number(JSON.parse(event.body))
+        //console.log(zip)//to be removed
         const getDonationCenterInfo = () => {
             return new Promise ((resolve, reject) => {
-                const selectQuery = "SELECT DonationCenter.dc_name as name, ARRAY[DonationCenter.dc_latitude, DonationCenter.dc_longitude] AS coords" +
+                const selectQuery = "SELECT DonationCenter.dc_name as name, JSON_ARRAY(DonationCenter.dc_latitude, DonationCenter.dc_longitude) AS coords " +
                 "FROM DonationCenter " + 
                 "WHERE DonationCenter.dc_zipcode = ?"
                 pool.query(selectQuery, [zip], (error, queryResults) => {
+                    //console.log(queryResults)//to be removed
                     if (error) return reject(error)
                     if(Array.isArray(queryResults) && queryResults.length >= 1){
                         return resolve(queryResults || [])
@@ -35,7 +38,7 @@ export const handler = async (event: any): Promise<locationInfo[] | any | []> =>
 
         const donationCenterInformation = await getDonationCenterInfo() as locationInfo[]
         results = {
-            dcInfo: donationCenterInformation
+            donationCenterInformation
         }
         code = 200
     } catch (error) {
