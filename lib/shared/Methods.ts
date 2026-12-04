@@ -1,4 +1,4 @@
-import mysql, { Pool } from 'mysql2/promise'
+import mysql, { Pool, QueryError } from 'mysql2/promise'
 
 export const isOrg = async (id: string, pool: Pool): Promise<boolean> => {
     const [rows] = await pool.query(
@@ -22,3 +22,12 @@ export const pool: Pool = mysql.createPool({
   password: process.env.RDS_PASSWORD!,
   database: process.env.RDS_DATABASE!,
 })
+
+export function isQueryError(error: unknown): error is QueryError {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    "errno" in error
+  )
+}
