@@ -70,6 +70,7 @@ export class ApiStack extends cdk.Stack {
     const donate = mainResource.addResource('donate')
     const dc_listinventory = mainResource.addResource('dcListInventory')
     const donor_listdonationcenter = mainResource.addResource('donorListDonationCenter')
+    const donor_searchwishlist = mainResource.addResource('donorSearchWishlist')
     const removeCategoryItem = mainResource.addResource('removeCategoryItem')
 
     // Add a POST method to the '/api/example' resource
@@ -163,6 +164,15 @@ export class ApiStack extends cdk.Stack {
       timeout: Duration.seconds(15),
     })
     
+    const donor_searchwishlist_fcn = new lambdaNodejs.NodejsFunction(this, 'donor_searchwishlist',{
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'handler',
+      entry: path.join(__dirname, 'donor_searchwishlist', 'donor_searchwishlist.mts'),
+      vpc: vpc,
+      environment: db_env,
+      securityGroups: [securityGroup],
+      timeout: Duration.seconds(15),
+    })
     const removeCategoryItem_fcn = new lambdaNodejs.NodejsFunction(this, 'removeCategoryItem', {
       runtime: lambda.Runtime.NODEJS_22_X,
       handler: 'handler',
@@ -220,6 +230,9 @@ export class ApiStack extends cdk.Stack {
     })
 
     donor_listdonationcenter.addMethod('POST', new apigw.LambdaIntegration(donor_listdonationcenter_fcn), {
+    })
+
+    donor_searchwishlist.addMethod('POST', new apigw.LambdaIntegration(donor_searchwishlist_fcn), {
     })
   }
 }
