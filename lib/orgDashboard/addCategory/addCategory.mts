@@ -1,10 +1,9 @@
-import mysql, {
-  Pool,
+import {
   RowDataPacket,
   QueryError,
   ResultSetHeader,
 } from "mysql2/promise"
-import { isOrg } from "../../shared/Methods.js"
+import { isOrg, pool } from "../../shared/Methods.js"
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda"
 
 const headers = {
@@ -12,13 +11,6 @@ const headers = {
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
   "Access-Control-Allow-Methods": "OPTIONS, POST",
 }
-
-const pool: Pool = mysql.createPool({
-  host: process.env.RDS_HOST!,
-  user: process.env.RDS_USER!,
-  password: process.env.RDS_PASSWORD!,
-  database: process.env.RDS_DATABASE!,
-})
 
 const respond = (
   body: object,

@@ -1,4 +1,4 @@
-import { Pool } from 'mysql2/promise'
+import mysql, { Pool } from 'mysql2/promise'
 
 export const isOrg = async (id: string, pool: Pool): Promise<boolean> => {
     const [rows] = await pool.query(
@@ -15,3 +15,10 @@ export const isOnboarded = async (id: string, pool: Pool): Promise<boolean> => {
   )
   return Array.isArray(rows) && rows.length > 0 ? true : false
 }
+
+export const pool: Pool = mysql.createPool({
+  host: process.env.RDS_HOST!,
+  user: process.env.RDS_USER!,
+  password: process.env.RDS_PASSWORD!,
+  database: process.env.RDS_DATABASE!,
+})
