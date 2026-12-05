@@ -58,6 +58,22 @@ export class ApiStack extends cdk.Stack {
       },
     })
 
+  const corsResponseHeaders = {
+    'Access-Control-Allow-Origin': "'*'",
+    'Access-Control-Allow-Headers': "'Content-Type,Authorization'",
+    'Access-Control-Allow-Methods': "'OPTIONS,GET,POST,PUT,DELETE'",
+  }
+
+  api_endpoint.addGatewayResponse('Default4xx', {
+    type: apigw.ResponseType.DEFAULT_4XX,
+    responseHeaders: corsResponseHeaders,
+  })
+
+  api_endpoint.addGatewayResponse('Default5xx', {
+    type: apigw.ResponseType.DEFAULT_5XX,
+    responseHeaders: corsResponseHeaders,
+  })
+
     // Create a resource (e.g., '/calc')
     const mainResource = api_endpoint.root.addResource('api')
     const exampleResource = mainResource.addResource('example')
