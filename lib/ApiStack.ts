@@ -70,6 +70,7 @@ export class ApiStack extends cdk.Stack {
     const onboardResource = mainResource.addResource('onboard')
     const dc_showdashboard = mainResource.addResource('dcShowDash')
     const donate = mainResource.addResource('donate')
+    const removeCategoryItem = mainResource.addResource('removeCategoryItem')
 
 
     // Add a POST method to the '/api/example' resource
@@ -143,6 +144,17 @@ export class ApiStack extends cdk.Stack {
       securityGroups: [securityGroup],
       timeout: Duration.seconds(3)
     })
+
+    const removeCategoryItem_fcn = new lambdaNodejs.NodejsFunction(this, 'removeCategoryItem', {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'handler',
+      entry: path.join(__dirname, 'removeCategoryItem', 'removeCategoryItemLambda.mjs'),
+      vpc: vpc,
+      environment: db_env,
+      securityGroups: [securityGroup],
+      timeout: Duration.seconds(3),
+    })
+
 
     const orgListDC_fcn = new lambdaNodejs.NodejsFunction(this, 'orgListDC',{
       runtime: lambda.Runtime.NODEJS_22_X,
@@ -223,6 +235,11 @@ export class ApiStack extends cdk.Stack {
     })
 
     donate.addMethod('POST', new apigw.LambdaIntegration(donate_fnc), {
+      authorizer: auth,
+      authorizationType: apigw.AuthorizationType.COGNITO
+    })
+
+    removeCategoryItem.addMethod('POST', new apigw.LambdaIntegration(removeCategoryItem_fcn), {
       authorizer: auth,
       authorizationType: apigw.AuthorizationType.COGNITO
     })
