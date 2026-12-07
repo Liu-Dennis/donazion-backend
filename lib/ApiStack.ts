@@ -69,6 +69,7 @@ export class ApiStack extends cdk.Stack {
     const dc_delete = mainResource.addResource('dcDelete')
     const donate = mainResource.addResource('donate')
     const dc_listinventory = mainResource.addResource('dcListInventory')
+    const dc_wishlistAddItem = mainResource.addResource('dcWishlistAddItem')
     const donor_listdonationcenter = mainResource.addResource('donorListDonationCenter')
     const donor_searchwishlist = mainResource.addResource('donorSearchWishlist')
     const removeCategoryItem = mainResource.addResource('removeCategoryItem')
@@ -155,6 +156,16 @@ export class ApiStack extends cdk.Stack {
       timeout: Duration.seconds(15),
     })
 
+    const dc_wishlistAddItem_fcn = new lambdaNodejs.NodejsFunction(this, 'dc_wishlistAddItem',{
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'handler',
+      entry: path.join(__dirname, 'dc_wishlistAddItem', 'dc_wishlistAddItem.mjs'),
+      vpc: vpc,
+      environment: db_env,
+      securityGroups: [securityGroup],
+      timeout: Duration.seconds(15),
+    })
+
     const donor_listdonationcenter_fcn = new lambdaNodejs.NodejsFunction(this, 'donor_listdonationcenter',{
       runtime: lambda.Runtime.NODEJS_22_X,
       handler: 'handler',
@@ -232,6 +243,11 @@ export class ApiStack extends cdk.Stack {
     })
 
     dc_listinventory.addMethod('POST', new apigw.LambdaIntegration(dc_listinventory_fcn), {
+      authorizer: auth,
+      authorizationType: apigw.AuthorizationType.COGNITO
+    })
+
+    dc_wishlistAddItem.addMethod('POST', new apigw.LambdaIntegration(dc_wishlistAddItem_fcn), {
       authorizer: auth,
       authorizationType: apigw.AuthorizationType.COGNITO
     })

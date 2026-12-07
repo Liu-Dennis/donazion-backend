@@ -1,0 +1,9 @@
+{
+  "name": "addItemToWishlist",
+  "version": "1.0.0",
+  "description": "Lambda function to wishlist items for donation centers",
+  "main": "dc_wishlistAddItem.mjs",
+  "dependencies": {
+    "mysql2": "^3.15.1"
+  }
+}
