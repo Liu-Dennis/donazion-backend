@@ -88,7 +88,7 @@ export const handler = async (
         VALUES (?,?,?,?,?,?,?,?,?)`,
       [
         reqId,
-        "0",
+        "04e8e488-5001-7005-4ca4-dac7ce5e637c",
         body.name,
         body.address,
         body.city,
