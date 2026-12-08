@@ -87,6 +87,7 @@ export class ApiStack extends cdk.Stack {
     const dc_showdashboard = mainResource.addResource('dcShowDash')
     const dc_delete = mainResource.addResource('dcDelete')
     const donate = mainResource.addResource('donate')
+    const orgRemoveCatItemResource = mainResource.addResource('orgRemoveCatItem')
     const dc_listinventory = mainResource.addResource('dcListInventory')
     const donor_listdonationcenter = mainResource.addResource('donorListDonationCenter')
     const donor_searchwishlist = mainResource.addResource('donorSearchWishlist')
@@ -164,6 +165,16 @@ export class ApiStack extends cdk.Stack {
       environment: db_env,
       securityGroups: [securityGroup],
       timeout: Duration.seconds(3)
+    })
+
+    const orgRemoveCatItem_fcn = new lambdaNodejs.NodejsFunction(this, 'orgRemoveCatItem', {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'handler',
+      entry: path.join(__dirname, 'orgDashboard', 'removeCategoryItem', 'removeCategoryItem.mjs'),
+      vpc: vpc,
+      environment: db_env,
+      securityGroups: [securityGroup],
+      timeout: Duration.seconds(3),
     })
 
     const orgListDC_fcn = new lambdaNodejs.NodejsFunction(this, 'orgListDC',{
@@ -292,7 +303,10 @@ export class ApiStack extends cdk.Stack {
       authorizer: auth,
       authorizationType: apigw.AuthorizationType.COGNITO
     })
-
+    orgRemoveCatItemResource.addMethod('POST', new apigw.LambdaIntegration(orgRemoveCatItem_fcn), {
+      authorizer: auth,
+      authorizationType: apigw.AuthorizationType.COGNITO
+    })
     onboardResource.addMethod('POST', new apigw.LambdaIntegration(onboard_lambda_fnc), {
       authorizer: auth,
       authorizationType: apigw.AuthorizationType.COGNITO
