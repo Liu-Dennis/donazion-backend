@@ -148,7 +148,7 @@ export class ApiStack extends cdk.Stack {
     const orgRemoveCatItem_fcn = new lambdaNodejs.NodejsFunction(this, 'orgRemoveCatItem', {
       runtime: lambda.Runtime.NODEJS_22_X,
       handler: 'handler',
-      entry: path.join(__dirname, 'removeCategoryItem', 'removeCategoryItem.mjs'),
+      entry: path.join(__dirname, 'orgDashboard', 'removeCategoryItem', 'removeCategoryItem.mjs'),
       vpc: vpc,
       environment: db_env,
       securityGroups: [securityGroup],
