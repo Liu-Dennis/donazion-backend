@@ -24,9 +24,9 @@ const respond = (
 
 interface BodyUpdateInformation {
   item_id: number
-  new_name: string
-  new_low: number
-  new_high: number
+  item_name: string
+  item_lowlimit: number
+  item_highlimit: number
 }
 
 export const handler = async ( event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
@@ -56,13 +56,13 @@ export const handler = async ( event: APIGatewayProxyEvent): Promise<APIGatewayP
   if(!body.item_id || body.item_id === 0){
     return respond({message: "Missing Item ID"}, 400)
   }
-  if(!body.new_name || body.new_name === ""){
+  if(!body.item_name || body.item_name === ""){
     return respond({message: "Missing New Item Name"}, 400)
   }
-  if(!body.new_low || body.new_low === -1){
+  if(body.item_lowlimit === -1){
     return respond({message: "Invalid Item Low Amount"}, 400)
   }
-  if(!body.new_high || body.new_high === -1 || body.new_high < body.new_low){
+  if(!body.item_highlimit || body.item_highlimit === -1 || body.item_highlimit < body.item_lowlimit){
     return respond({message: "Invalid Item Low Amount"}, 400)
   }
 
@@ -72,9 +72,11 @@ export const handler = async ( event: APIGatewayProxyEvent): Promise<APIGatewayP
       UPDATE Item
       SET item_name = ?, item_highlimit = ?, item_lowlimit = ?
       WHERE item_id = ?`,
-      [body.new_name, body.new_high, body.new_low, body.item_id]
+      [body.item_name, body.item_highlimit, body.item_lowlimit, body.item_id]
     )
-
+    if(result.affectedRows === 0){
+      return respond({message: "Item not found"}, 400)
+    }
     return respond({result})
   } catch (error) {
     if(isQueryError(error)){

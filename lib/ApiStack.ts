@@ -76,7 +76,7 @@ export class ApiStack extends cdk.Stack {
     const donor_searchwishlist = mainResource.addResource('donorSearchWishlist')
     const removeCategoryItem = mainResource.addResource('removeCategoryItem')
     const donor_getbyzip = mainResource.addResource('getByZip')
-    const editCategoryitem = mainResource.addResource('editCategoryitem')
+    const editCategoryitem = mainResource.addResource('editCategoryItem')
 
 
     // Add a POST method to the '/api/example' resource
