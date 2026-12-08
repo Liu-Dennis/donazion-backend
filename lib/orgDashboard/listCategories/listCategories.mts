@@ -1,5 +1,5 @@
-import mysql, { Pool, RowDataPacket } from "mysql2/promise"
-import { isOrg } from "../../shared/Methods.js"
+import { RowDataPacket } from "mysql2/promise"
+import { isOrg, pool } from "../../shared/Methods.js"
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda"
 
 const headers = {
@@ -7,13 +7,6 @@ const headers = {
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
   "Access-Control-Allow-Methods": "OPTIONS, POST",
 }
-
-const pool: Pool = mysql.createPool({
-  host: process.env.RDS_HOST!,
-  user: process.env.RDS_USER!,
-  password: process.env.RDS_PASSWORD!,
-  database: process.env.RDS_DATABASE!,
-})
 
 const respond = (
   body: string,
@@ -29,6 +22,7 @@ const respond = (
 interface OrgCategory extends RowDataPacket {
   cat_name: string
   cat_id: number
+  cat_qty: number
 }
 
 export const handler = async (
@@ -55,9 +49,10 @@ export const handler = async (
   try {
     const [rows] = await pool.query<OrgCategory[]>(
       `
-    SELECT cat_name, cat_id
-    FROM Category
-    WHERE orgo_id = ?
+      SELECT Category.cat_id, Category.cat_name, COALESCE(COUNT(item_id), 0) as cat_qty
+      FROM Category LEFT JOIN Item on Category.cat_id = Item.cat_id
+      WHERE orgo_id = ?
+      GROUP BY cat_name;
     `,
       [reqId],
     )

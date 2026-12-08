@@ -2,7 +2,6 @@ import * as cdk from 'aws-cdk-lib';
 import { Construct } from 'constructs';
 import { Stage } from 'aws-cdk-lib';
 import { ApiStack } from './ApiStack';
-import * as cognito from "aws-cdk-lib/aws-cognito"
 
 interface AppStageProps extends cdk.StageProps {
   legacyStackNames?: { auth: string; api: string };

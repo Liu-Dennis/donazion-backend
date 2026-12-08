@@ -1,5 +1,5 @@
-import mysql, { Pool, RowDataPacket } from "mysql2/promise"
-import { isOrg } from "../../shared/Methods.js"
+import { RowDataPacket } from "mysql2/promise"
+import { isOrg, pool } from "../../shared/Methods.js"
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda"
 
 const headers = {
@@ -7,13 +7,6 @@ const headers = {
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
   "Access-Control-Allow-Methods": "OPTIONS, POST",
 }
-
-const pool: Pool = mysql.createPool({
-  host: process.env.RDS_HOST!,
-  user: process.env.RDS_USER!,
-  password: process.env.RDS_PASSWORD!,
-  database: process.env.RDS_DATABASE!,
-})
 
 const respond = (
   body: object,
@@ -26,10 +19,10 @@ const respond = (
   }
 }
 
-interface paginationBody {
-  limit: number
-  offset: number
-}
+// interface paginationBody {
+//   limit: number
+//   offset: number
+// }
 
 interface OrgDonationCenter extends RowDataPacket {
   dc_id: string
@@ -49,7 +42,6 @@ export const handler = async (
 ): Promise<APIGatewayProxyResult> => {
   // This is behind auth, this should never fail
   const reqId: string = event.requestContext.authorizer!.claims.sub
-  let body: paginationBody
 
   // check if org
   try {
@@ -62,14 +54,11 @@ export const handler = async (
     return respond({ message: "Error identifying user" }, 500)
   }
 
-  try {
-    body = JSON.parse(event.body!)
-  } catch (error) {
-    console.log(error)
-    return respond({ message: "Error parsing JSON body" }, 500)
-  }
+  // if missing or empty name
+  const params_limit = event.queryStringParameters?.limit ?? 10
+  const params_offset = event.queryStringParameters?.offset ?? 0
 
-  if (typeof body.limit !== "number" || typeof body.offset !== "number") {
+  if (isNaN(Number(params_limit)) || isNaN(Number(params_offset))) {
     return respond({ message: "Invalid limit or offset" }, 500)
   }
 
@@ -85,13 +74,14 @@ export const handler = async (
     GROUP BY DonationCenter.dc_id
     LIMIT ? OFFSET ?;
     `,
-      [reqId, body.limit + 1, body.offset],
+      [reqId, Number(params_limit) + 1, Number(params_offset)],
     )
 
+    const hasMore = rows.length < Number(params_limit) + 1 ? false : true
     // done
     return respond({
-      donationCenters: rows.slice(0, -1),
-      hasMore: rows.length < body.limit + 1 ? false : true,
+      donationCenters: (hasMore ? rows.slice(0, -1) : rows),
+      hasMore,
     })
   } catch (error) {
     console.log(error)

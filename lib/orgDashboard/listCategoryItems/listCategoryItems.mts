@@ -1,5 +1,5 @@
-import mysql, { Pool, RowDataPacket } from "mysql2/promise"
-import { isOrg } from "../../shared/Methods.js"
+import { RowDataPacket } from "mysql2/promise"
+import { isOrg, pool } from "../../shared/Methods.js"
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda"
 
 const headers = {
@@ -7,13 +7,6 @@ const headers = {
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
   "Access-Control-Allow-Methods": "OPTIONS, POST",
 }
-
-const pool: Pool = mysql.createPool({
-  host: process.env.RDS_HOST!,
-  user: process.env.RDS_USER!,
-  password: process.env.RDS_PASSWORD!,
-  database: process.env.RDS_DATABASE!,
-})
 
 const respond = (
   body: object,
@@ -33,16 +26,11 @@ interface OrgCategoryItem extends RowDataPacket {
   item_highlimit: number
 }
 
-interface bodyCatID {
-  cat_id: number
-}
-
 export const handler = async (
   event: APIGatewayProxyEvent,
 ): Promise<APIGatewayProxyResult> => {
   // This is behind auth, this should never fail
   const reqId: string = event.requestContext.authorizer!.claims.sub
-  let body: bodyCatID
 
   // check if org
   try {
@@ -55,15 +43,10 @@ export const handler = async (
     return respond({ message: "Error identifying user" }, 500)
   }
 
-  try {
-    body = JSON.parse(event.body!)
-  } catch (error) {
-    console.log(error)
-    return respond({ message: "Error parsing JSON body" }, 500)
-  }
-
   // if missing or empty name
-  if (!body.cat_id) {
+  const params = event.queryStringParameters?.cat_id
+
+  if (!params) {
     return respond({ message: "Missing category id field" }, 400)
   }
 
@@ -75,7 +58,7 @@ export const handler = async (
     FROM Item INNER JOIN calc.Category C on Item.cat_id = C.cat_id
     WHERE C.orgo_id = ? AND C.cat_id = ?;
     `,
-      [reqId, body.cat_id],
+      [reqId, Number(params)],
     )
 
     // done
