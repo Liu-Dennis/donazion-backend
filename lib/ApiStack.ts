@@ -91,7 +91,6 @@ export class ApiStack extends cdk.Stack {
     const dc_listinventory = mainResource.addResource('dcListInventory')
     const donor_listdonationcenter = mainResource.addResource('donorListDonationCenter')
     const donor_searchwishlist = mainResource.addResource('donorSearchWishlist')
-    const removeCategoryItem = mainResource.addResource('removeCategoryItem')
     const donor_getbyzip = mainResource.addResource('getByZip')
 
 
@@ -246,16 +245,6 @@ export class ApiStack extends cdk.Stack {
       timeout: Duration.seconds(15),
     })
 
-    const removeCategoryItem_fcn = new lambdaNodejs.NodejsFunction(this, 'removeCategoryItem', {
-      runtime: lambda.Runtime.NODEJS_22_X,
-      handler: 'handler',
-      entry: path.join(__dirname, 'removeCategoryItem', 'removeCategoryItemLambda.mjs'),
-      vpc: vpc,
-      environment: db_env,
-      securityGroups: [securityGroup],
-      timeout: Duration.seconds(3),
-    })
-
     const donor_getbyzip_fcn = new lambdaNodejs.NodejsFunction(this, 'donor_getbyzip',{
       runtime: lambda.Runtime.NODEJS_22_X,
       handler: 'handler',
@@ -326,11 +315,6 @@ export class ApiStack extends cdk.Stack {
     })
 
     dc_listinventory.addMethod('POST', new apigw.LambdaIntegration(dc_listinventory_fcn), {
-      authorizer: auth,
-      authorizationType: apigw.AuthorizationType.COGNITO
-    })
-
-    removeCategoryItem.addMethod('POST', new apigw.LambdaIntegration(removeCategoryItem_fcn), {
       authorizer: auth,
       authorizationType: apigw.AuthorizationType.COGNITO
     })
