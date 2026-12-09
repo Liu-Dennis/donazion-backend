@@ -92,6 +92,7 @@ export class ApiStack extends cdk.Stack {
     const donor_listdonationcenter = mainResource.addResource('donorListDonationCenter')
     const donor_searchwishlist = mainResource.addResource('donorSearchWishlist')
     const donor_getbyzip = mainResource.addResource('getByZip')
+    const editCategoryitem = mainResource.addResource('editCategoryItem')
 
 
     // Add a POST method to the '/api/example' resource
@@ -254,6 +255,16 @@ export class ApiStack extends cdk.Stack {
       securityGroups: [securityGroup],
       timeout: Duration.seconds(15),
     })
+
+    const editCategoryitem_fcn = new lambdaNodejs.NodejsFunction(this, 'editCategoryItem', {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'handler',
+      entry: path.join(__dirname,'orgDashboard', 'editCategoryItem', 'editCategoryItem.mts'),
+      vpc: vpc,
+      environment: db_env,
+      securityGroups: [securityGroup],
+      timeout: Duration.seconds(3),
+    })
     
     //Authentication user protocals
     const auth = new apigw.CognitoUserPoolsAuthorizer(this, 'DonazionUserAuthorizer', {
@@ -325,6 +336,11 @@ export class ApiStack extends cdk.Stack {
     donor_searchwishlist.addMethod('POST', new apigw.LambdaIntegration(donor_searchwishlist_fcn), {
     })
     donor_getbyzip.addMethod('POST', new apigw.LambdaIntegration(donor_getbyzip_fcn), {
+    })
+
+    editCategoryitem.addMethod('POST', new apigw.LambdaIntegration(editCategoryitem_fcn), {
+      authorizer: auth,
+      authorizationType: apigw.AuthorizationType.COGNITO
     })
   }
 }
