@@ -112,17 +112,32 @@ export const handler = async (event: any): Promise<DatabaseDonationCenter | any 
         })
       })
     }
+    const getCategoriesWishlistCount = () => {
+      return new Promise((resolve, reject) => {
+        const selectQuery = "SELECT COALESCE(COUNT(WishlistItem.item_id), 0) AS cat_wishlistCount FROM DonationCenter LEFT JOIN WishlistItem ON DonationCenter.dc_id = WishlistItem.dc_id LEFT JOIN Item ON WishlistItem.item_id = Item.item_id LEFT JOIN Category ON Item.cat_id = Category.cat_id WHERE DonationCenter.dc_id = ? GROUP BY Category.cat_id"
+        pool.query(selectQuery, [userId], (error, results) => {
+          if(error){ return reject(error)}
+          if(Array.isArray(results)){
+            return resolve(results || [])
+          } else {
+            return resolve([])
+          }
+        })
+      })
+    }
 
     //const donationCenterInformaiton = await getDonationCenterLocInfo()
     const donationCenterItemQuantity = await getGrandNumItems()
     const donationCenterItemValue = await getGrandNumValues()
     const donationCenterCatItemsValue = await getCategoriesItemsValue()
+    const donationCenterCatWishlistCount = await getCategoriesWishlistCount()
     //pool.end()
 
     result = {
       grandItems: donationCenterItemQuantity,
       grandValue: donationCenterItemValue,
       categoryInfo: donationCenterCatItemsValue,
+      categoryWishlists: donationCenterCatWishlistCount
     }
     code = 200
   } catch (error) {
@@ -139,7 +154,7 @@ export const handler = async (event: any): Promise<DatabaseDonationCenter | any 
         "Access-Control-Allow-Headers": "Content-Type,Authorization",
         "Access-Control-Allow-Methods": "OPTIONS,POST"
     },
-    body: JSON.stringify(result),
+    body: JSON.stringify(result)
   }
 
   return response

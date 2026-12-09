@@ -22,6 +22,7 @@ const respond = (
 interface OrgCategory extends RowDataPacket {
   cat_name: string
   cat_id: number
+  cat_qty: number
 }
 
 export const handler = async (
@@ -48,9 +49,10 @@ export const handler = async (
   try {
     const [rows] = await pool.query<OrgCategory[]>(
       `
-    SELECT cat_name, cat_id
-    FROM Category
-    WHERE orgo_id = ?
+      SELECT Category.cat_id, Category.cat_name, COALESCE(COUNT(item_id), 0) as cat_qty
+      FROM Category LEFT JOIN Item on Category.cat_id = Item.cat_id
+      WHERE orgo_id = ?
+      GROUP BY cat_name;
     `,
       [reqId],
     )

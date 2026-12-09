@@ -1,9 +1,8 @@
 import {
   RowDataPacket,
-  QueryError,
   ResultSetHeader,
 } from "mysql2/promise"
-import { isOrg, pool } from "../../shared/Methods.js"
+import { isOrg, pool, isQueryError } from "../../shared/Methods.js"
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda"
 
 const headers = {
@@ -31,15 +30,6 @@ interface OrgCategory extends RowDataPacket {
 
 interface BodyCategoryName {
   cat_name: string
-}
-
-function isQueryError(error: unknown): error is QueryError {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    "errno" in error
-  )
 }
 
 export const handler = async (
