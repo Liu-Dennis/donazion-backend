@@ -92,6 +92,9 @@ export class ApiStack extends cdk.Stack {
     const donor_listdonationcenter = mainResource.addResource('donorListDonationCenter')
     const donor_searchwishlist = mainResource.addResource('donorSearchWishlist')
     const donor_getbyzip = mainResource.addResource('getByZip')
+    const showWishlist = mainResource.addResource('showWishlist')
+    const addWishlistItem = mainResource.addResource('addWishlistItem')
+    const removeWishlistItem = mainResource.addResource('removeWishlistItem')
     const editCategoryitem = mainResource.addResource('editCategoryItem')
 
 
@@ -265,6 +268,36 @@ export class ApiStack extends cdk.Stack {
       securityGroups: [securityGroup],
       timeout: Duration.seconds(3),
     })
+
+    const showWishlist_fcn = new lambdaNodejs.NodejsFunction(this, 'showWishlist', {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'handler',
+      entry: path.join(__dirname, 'showWishlist', 'showWishlistLambda.mts'),
+      vpc: vpc,
+      environment: db_env,
+      securityGroups: [securityGroup],
+      timeout: Duration.seconds(3),
+    })
+
+    const addWishlistItem_fcn = new lambdaNodejs.NodejsFunction(this, 'addWishlistItem', {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'handler',
+      entry: path.join(__dirname, 'addWishlistItem', 'addWishlistLambda.mjs'),
+      vpc: vpc,
+      environment: db_env,
+      securityGroups: [securityGroup],
+      timeout: Duration.seconds(3),
+    })
+
+    const removeWishlistItem_fcn = new lambdaNodejs.NodejsFunction(this, 'removeWishlistItem', {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'handler',
+      entry: path.join(__dirname, 'removeWishlistItem', 'removeWishlistItemLambda.mjs'),
+      vpc: vpc,
+      environment: db_env,
+      securityGroups: [securityGroup],
+      timeout: Duration.seconds(3),
+    })
     
     //Authentication user protocals
     const auth = new apigw.CognitoUserPoolsAuthorizer(this, 'DonazionUserAuthorizer', {
@@ -342,6 +375,20 @@ export class ApiStack extends cdk.Stack {
     donor_getbyzip.addMethod('POST', new apigw.LambdaIntegration(donor_getbyzip_fcn), {
     })
 
+    showWishlist.addMethod('POST', new apigw.LambdaIntegration(showWishlist_fcn), {
+      authorizer: auth,
+      authorizationType: apigw.AuthorizationType.COGNITO
+    })
+
+    addWishlistItem.addMethod('POST', new apigw.LambdaIntegration(addWishlistItem_fcn), {
+      authorizer: auth,
+      authorizationType: apigw.AuthorizationType.COGNITO
+    })
+
+    removeWishlistItem.addMethod('POST', new apigw.LambdaIntegration(removeWishlistItem_fcn), {
+      authorizer: auth,
+      authorizationType: apigw.AuthorizationType.COGNITO
+    })
     editCategoryitem.addMethod('POST', new apigw.LambdaIntegration(editCategoryitem_fcn), {
       authorizer: auth,
       authorizationType: apigw.AuthorizationType.COGNITO
