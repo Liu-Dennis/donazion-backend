@@ -1,0 +1,70 @@
+import { RowDataPacket } from "mysql2/promise"
+import { isOrg, pool } from "../../shared/Methods.js"
+import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda"
+
+const headers = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
+  "Access-Control-Allow-Methods": "OPTIONS, POST",
+}
+
+const respond = (
+  body: object,
+  statusCode: number = 200,
+): APIGatewayProxyResult => {
+  return {
+    statusCode,
+    headers,
+    body: JSON.stringify(body),
+  }
+}
+
+interface OrgCategoryItem extends RowDataPacket {
+  item_id: number
+  item_name: string
+  item_lowlimit: number
+  item_highlimit: number
+}
+
+export const handler = async (
+  event: APIGatewayProxyEvent,
+): Promise<APIGatewayProxyResult> => {
+  // This is behind auth, this should never fail
+  const reqId: string = event.requestContext.authorizer!.claims.sub
+
+  // check if org
+  try {
+    const orgStatus: boolean = await isOrg(reqId, pool)
+    if (!orgStatus) {
+      return respond({ message: "User is not an Organization" }, 400)
+    }
+  } catch (error) {
+    console.log(error)
+    return respond({ message: "Error identifying user" }, 500)
+  }
+
+  // if missing or empty name
+  const params = event.queryStringParameters?.cat_id
+
+  if (!params) {
+    return respond({ message: "Missing category id field" }, 400)
+  }
+
+  // get cats
+  try {
+    const [rows] = await pool.query<OrgCategoryItem[]>(
+      `
+    SELECT Item.item_id, Item.item_name, Item.item_lowlimit, Item.item_highlimit
+    FROM Item INNER JOIN calc.Category C on Item.cat_id = C.cat_id
+    WHERE C.orgo_id = ? AND C.cat_id = ?;
+    `,
+      [reqId, Number(params)],
+    )
+
+    // done
+    return respond({ categoryItems: rows })
+  } catch (error) {
+    console.log(error)
+    return respond({ message: "Error accessing database" }, 500)
+  }
+}
