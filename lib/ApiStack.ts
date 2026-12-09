@@ -8,7 +8,6 @@ import * as ec2 from 'aws-cdk-lib/aws-ec2'
 import { Duration } from 'aws-cdk-lib'
 import * as cognito from "aws-cdk-lib/aws-cognito"
 import 'dotenv/config';
-import { handler } from './dc_showdashboard/dc_showdashboard.mjs';
 
 export class ApiStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
@@ -59,20 +58,42 @@ export class ApiStack extends cdk.Stack {
       },
     })
 
+  const corsResponseHeaders = {
+    'Access-Control-Allow-Origin': "'*'",
+    'Access-Control-Allow-Headers': "'Content-Type,Authorization'",
+    'Access-Control-Allow-Methods': "'OPTIONS,GET,POST,PUT,DELETE'",
+  }
+
+  api_endpoint.addGatewayResponse('Default4xx', {
+    type: apigw.ResponseType.DEFAULT_4XX,
+    responseHeaders: corsResponseHeaders,
+  })
+
+  api_endpoint.addGatewayResponse('Default5xx', {
+    type: apigw.ResponseType.DEFAULT_5XX,
+    responseHeaders: corsResponseHeaders,
+  })
+
     // Create a resource (e.g., '/calc')
     const mainResource = api_endpoint.root.addResource('api')
     const exampleResource = mainResource.addResource('example')
-    const uploadCategoryItemResource = mainResource.addResource('uploadCategoryItem')
-    const addCatResource = mainResource.addResource('addCat')
+    const orgAddCatResource = mainResource.addResource('orgAddCat')
+    const orgRemoveCatResource = mainResource.addResource('orgRemoveCat')
+    const orgListCatResource = mainResource.addResource('orgListCat')
+    const orgListCatItemsResource = mainResource.addResource('orgListCatItems')
+    const orgListDCResource = mainResource.addResource('orgListDC')
+    const orgUploadCatItemResource = mainResource.addResource('orgUploadCatItem')
     const onboardResource = mainResource.addResource('onboard')
     const dc_showdashboard = mainResource.addResource('dcShowDash')
     const dc_delete = mainResource.addResource('dcDelete')
     const donate = mainResource.addResource('donate')
+    const orgRemoveCatItemResource = mainResource.addResource('orgRemoveCatItem')
     const dc_listinventory = mainResource.addResource('dcListInventory')
     const donor_listdonationcenter = mainResource.addResource('donorListDonationCenter')
     const donor_searchwishlist = mainResource.addResource('donorSearchWishlist')
-    const removeCategoryItem = mainResource.addResource('removeCategoryItem')
     const donor_getbyzip = mainResource.addResource('getByZip')
+    const editCategoryitem = mainResource.addResource('editCategoryItem')
+
 
     // Add a POST method to the '/api/example' resource
     const example_lambda_fnc = new lambdaNodejs.NodejsFunction(this, 'ExampleFunction', {
@@ -96,24 +117,74 @@ export class ApiStack extends cdk.Stack {
     })
     
     // Add a POST method to the '/api/uploadCategoryItem' resource
-    const uploadCategoryItem_lambda_fnc = new lambdaNodejs.NodejsFunction(this, 'UploadCategoryItemFunction', {
+    const uploadCategoryItem_fnc = new lambdaNodejs.NodejsFunction(this, 'UploadCategoryItemFunction', {
       runtime: lambda.Runtime.NODEJS_22_X,
       handler: 'handler',
-      entry: path.join(__dirname, 'uploadCategoryItem', 'uploadCategoryItem.mjs'),
+      entry: path.join(__dirname, 'orgDashboard', 'uploadCategoryItem', 'uploadCategoryItem.mjs'),
       vpc: vpc,
       environment: db_env,
       securityGroups: [securityGroup],
       timeout: Duration.seconds(3)
     })
 
-    const addCat_fcn = new lambdaNodejs.NodejsFunction(this, 'addCategory', {
+    const orgAddCat_fcn = new lambdaNodejs.NodejsFunction(this, 'addCategory', {
       runtime: lambda.Runtime.NODEJS_22_X,
       handler: 'handler',
-      entry: path.join(__dirname, 'addCategory', 'addCatLambda.mjs'),
+      entry: path.join(__dirname, 'orgDashboard', 'addCategory', 'addCategory.mts'),
       vpc: vpc,
       environment: db_env,
       securityGroups: [securityGroup],
       timeout: Duration.seconds(3),
+    })
+
+    const orgRemoveCategory_fcn = new lambdaNodejs.NodejsFunction(this, 'orgRemoveCategory',{
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'handler',
+      entry: path.join(__dirname, 'orgDashboard', 'removeCategory', 'removeCategory.mts'),
+      vpc: vpc,
+      environment: db_env,
+      securityGroups: [securityGroup],
+      timeout: Duration.seconds(3)
+    })
+
+    const orgListCat_fcn = new lambdaNodejs.NodejsFunction(this, 'orgListCat',{
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'handler',
+      entry: path.join(__dirname, 'orgDashboard', 'listCategories', 'listCategories.mts'),
+      vpc: vpc,
+      environment: db_env,
+      securityGroups: [securityGroup],
+      timeout: Duration.seconds(3)
+    })
+
+    const orgListCatItems_fcn = new lambdaNodejs.NodejsFunction(this, 'orgListCatItems',{
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'handler',
+      entry: path.join(__dirname, 'orgDashboard', 'listCategoryItems', 'listCategoryItems.mts'),
+      vpc: vpc,
+      environment: db_env,
+      securityGroups: [securityGroup],
+      timeout: Duration.seconds(3)
+    })
+
+    const orgRemoveCatItem_fcn = new lambdaNodejs.NodejsFunction(this, 'orgRemoveCatItem', {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'handler',
+      entry: path.join(__dirname, 'orgDashboard', 'removeCategoryItem', 'removeCategoryItem.mjs'),
+      vpc: vpc,
+      environment: db_env,
+      securityGroups: [securityGroup],
+      timeout: Duration.seconds(3),
+    })
+
+    const orgListDC_fcn = new lambdaNodejs.NodejsFunction(this, 'orgListDC',{
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'handler',
+      entry: path.join(__dirname, 'orgDashboard', 'listDC', 'listDC.mts'),
+      vpc: vpc,
+      environment: db_env,
+      securityGroups: [securityGroup],
+      timeout: Duration.seconds(3)
     })
         
     const showdc_dashboard_fcn = new lambdaNodejs.NodejsFunction(this, 'dc_showdashboard', {
@@ -175,16 +246,6 @@ export class ApiStack extends cdk.Stack {
       timeout: Duration.seconds(15),
     })
 
-    const removeCategoryItem_fcn = new lambdaNodejs.NodejsFunction(this, 'removeCategoryItem', {
-      runtime: lambda.Runtime.NODEJS_22_X,
-      handler: 'handler',
-      entry: path.join(__dirname, 'removeCategoryItem', 'removeCategoryItemLambda.mjs'),
-      vpc: vpc,
-      environment: db_env,
-      securityGroups: [securityGroup],
-      timeout: Duration.seconds(3),
-    })
-
     const donor_getbyzip_fcn = new lambdaNodejs.NodejsFunction(this, 'donor_getbyzip',{
       runtime: lambda.Runtime.NODEJS_22_X,
       handler: 'handler',
@@ -194,13 +255,21 @@ export class ApiStack extends cdk.Stack {
       securityGroups: [securityGroup],
       timeout: Duration.seconds(15),
     })
+
+    const editCategoryitem_fcn = new lambdaNodejs.NodejsFunction(this, 'editCategoryItem', {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'handler',
+      entry: path.join(__dirname,'orgDashboard', 'editCategoryItem', 'editCategoryItem.mts'),
+      vpc: vpc,
+      environment: db_env,
+      securityGroups: [securityGroup],
+      timeout: Duration.seconds(3),
+    })
     
     //Authentication user protocals
     const auth = new apigw.CognitoUserPoolsAuthorizer(this, 'DonazionUserAuthorizer', {
       cognitoUserPools: [sharedUserPool]
     })
-    
-    uploadCategoryItemResource.addMethod('POST', new apigw.LambdaIntegration(uploadCategoryItem_lambda_fnc))
 
     //Adding method to lambda
     exampleResource.addMethod('POST', new apigw.LambdaIntegration(example_lambda_fnc), {
@@ -208,7 +277,36 @@ export class ApiStack extends cdk.Stack {
       authorizationType: apigw.AuthorizationType.COGNITO
     })
 
-    addCatResource.addMethod('POST', new apigw.LambdaIntegration(addCat_fcn), {
+    orgAddCatResource.addMethod('POST', new apigw.LambdaIntegration(orgAddCat_fcn), {
+      authorizer: auth,
+      authorizationType: apigw.AuthorizationType.COGNITO
+    })
+
+    orgRemoveCatResource.addMethod('POST', new apigw.LambdaIntegration(orgRemoveCategory_fcn), {
+      authorizer: auth,
+      authorizationType: apigw.AuthorizationType.COGNITO
+    })
+
+    orgListCatResource.addMethod('GET', new apigw.LambdaIntegration(orgListCat_fcn), {
+      authorizer: auth,
+      authorizationType: apigw.AuthorizationType.COGNITO
+    })
+
+    orgListCatItemsResource.addMethod('GET', new apigw.LambdaIntegration(orgListCatItems_fcn), {
+      authorizer: auth,
+      authorizationType: apigw.AuthorizationType.COGNITO
+    })
+
+    orgListDCResource.addMethod('GET', new apigw.LambdaIntegration(orgListDC_fcn), {
+      authorizer: auth,
+      authorizationType: apigw.AuthorizationType.COGNITO
+    })
+    orgRemoveCatItemResource.addMethod('POST', new apigw.LambdaIntegration(orgRemoveCatItem_fcn), {
+      authorizer: auth,
+      authorizationType: apigw.AuthorizationType.COGNITO
+    })
+
+    orgUploadCatItemResource.addMethod('POST', new apigw.LambdaIntegration(uploadCategoryItem_fnc), {
       authorizer: auth,
       authorizationType: apigw.AuthorizationType.COGNITO
     })
@@ -236,17 +334,17 @@ export class ApiStack extends cdk.Stack {
       authorizationType: apigw.AuthorizationType.COGNITO
     })
 
-    removeCategoryItem.addMethod('POST', new apigw.LambdaIntegration(removeCategoryItem_fcn), {
-      authorizer: auth,
-      authorizationType: apigw.AuthorizationType.COGNITO
-    })
-
     donor_listdonationcenter.addMethod('POST', new apigw.LambdaIntegration(donor_listdonationcenter_fcn), {
     })
 
     donor_searchwishlist.addMethod('POST', new apigw.LambdaIntegration(donor_searchwishlist_fcn), {
     })
     donor_getbyzip.addMethod('POST', new apigw.LambdaIntegration(donor_getbyzip_fcn), {
+    })
+
+    editCategoryitem.addMethod('POST', new apigw.LambdaIntegration(editCategoryitem_fcn), {
+      authorizer: auth,
+      authorizationType: apigw.AuthorizationType.COGNITO
     })
   }
 }
