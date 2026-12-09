@@ -61,12 +61,12 @@ export class ApiStack extends cdk.Stack {
     // Create a resource (e.g., '/calc')
     const mainResource = api_endpoint.root.addResource('api')
     const exampleResource = mainResource.addResource('example')
-    const uploadCategoryItemResource = mainResource.addResource('uploadCategoryItem')
     const orgAddCatResource = mainResource.addResource('orgAddCat')
     const orgRemoveCatResource = mainResource.addResource('orgRemoveCat')
     const orgListCatResource = mainResource.addResource('orgListCat')
     const orgListCatItemsResource = mainResource.addResource('orgListCatItems')
     const orgListDCResource = mainResource.addResource('orgListDC')
+    const orgUploadCatItemResource = mainResource.addResource('orgUploadCatItem')
     const onboardResource = mainResource.addResource('onboard')
     const dc_showdashboard = mainResource.addResource('dcShowDash')
     const donate = mainResource.addResource('donate')
@@ -94,10 +94,10 @@ export class ApiStack extends cdk.Stack {
     })
     
     // Add a POST method to the '/api/uploadCategoryItem' resource
-    const uploadCategoryItem_lambda_fnc = new lambdaNodejs.NodejsFunction(this, 'UploadCategoryItemFunction', {
+    const uploadCategoryItem_fnc = new lambdaNodejs.NodejsFunction(this, 'UploadCategoryItemFunction', {
       runtime: lambda.Runtime.NODEJS_22_X,
       handler: 'handler',
-      entry: path.join(__dirname, 'uploadCategoryItem', 'uploadCategoryItem.mjs'),
+      entry: path.join(__dirname, 'orgDashboard', 'uploadCategoryItem', 'uploadCategoryItem.mjs'),
       vpc: vpc,
       environment: db_env,
       securityGroups: [securityGroup],
@@ -178,8 +178,6 @@ export class ApiStack extends cdk.Stack {
     const auth = new apigw.CognitoUserPoolsAuthorizer(this, 'DonazionUserAuthorizer', {
       cognitoUserPools: [sharedUserPool]
     })
-    
-    uploadCategoryItemResource.addMethod('POST', new apigw.LambdaIntegration(uploadCategoryItem_lambda_fnc))
 
     //Adding method to lambda
     exampleResource.addMethod('POST', new apigw.LambdaIntegration(example_lambda_fnc), {
@@ -208,6 +206,11 @@ export class ApiStack extends cdk.Stack {
     })
 
     orgListDCResource.addMethod('POST', new apigw.LambdaIntegration(orgListDC_fcn), {
+      authorizer: auth,
+      authorizationType: apigw.AuthorizationType.COGNITO
+    })
+
+    orgUploadCatItemResource.addMethod('POST', new apigw.LambdaIntegration(uploadCategoryItem_fnc), {
       authorizer: auth,
       authorizationType: apigw.AuthorizationType.COGNITO
     })
