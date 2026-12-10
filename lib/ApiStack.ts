@@ -376,8 +376,7 @@ export class ApiStack extends cdk.Stack {
     })
 
     showWishlist.addMethod('POST', new apigw.LambdaIntegration(showWishlist_fcn), {
-      authorizer: auth,
-      authorizationType: apigw.AuthorizationType.COGNITO
+
     })
 
     addWishlistItem.addMethod('POST', new apigw.LambdaIntegration(addWishlistItem_fcn), {
