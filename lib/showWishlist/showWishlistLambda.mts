@@ -28,6 +28,7 @@ const response = (
 
 interface wishlistItem extends RowDataPacket {
   item_name: string
+  item_id: number
 }
 
 export const handler = async (
@@ -36,7 +37,7 @@ export const handler = async (
   const dcid: string = JSON.parse(event.body!).dc_id
   try {
     const [items] = await pool.query<wishlistItem[]>(
-      'SELECT Item.item_name FROM WishlistItem JOIN Item ON WishlistItem.item_id = Item.item_id WHERE dc_id = ?', [dcid]
+      'SELECT Item.item_name, Item.item_id FROM WishlistItem JOIN Item ON WishlistItem.item_id = Item.item_id WHERE dc_id = ?', [dcid]
     )
     console.log(items)
     return response(JSON.stringify({
