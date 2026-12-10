@@ -8,13 +8,14 @@ const pool: Pool = mysql.createPool({
 })
 
 interface donationCenterInfo {
-    name: string;
-    streetAddress: string;
-    city: string;
-    state: string
-    zipcode: number;
-    latitude: number;
-    longitude: number;
+    dc_name: string;
+    dc_id: string;
+    dc_address: string;
+    dc_city: string;
+    dc_state: string
+    dc_zipcode: number;
+    dc_latitude: number;
+    dc_longitude: number;
 }
 
 export const handler = async (event: any): Promise<donationCenterInfo | any | undefined> => {
@@ -24,7 +25,7 @@ export const handler = async (event: any): Promise<donationCenterInfo | any | un
         const wishlistItem: string = JSON.parse(event.body).itemName
         const searchDonationCenterWishlist = () => {
             return new Promise((resolve, reject) => {
-                const selectQuery = "SELECT DonationCenter.dc_name as name, DonationCenter.dc_address as streetAddress, DonationCenter.dc_city as city, DonationCenter.dc_state as state, DonationCenter.dc_zipcode as zipcode, DonationCenter.dc_latitude as latitude, DonationCenter.dc_longitude as longitude "+ 
+                const selectQuery = "SELECT DonationCenter.dc_name as dc_name, DonationCenter.dc_id as dc_id, DonationCenter.dc_address as dc_address, DonationCenter.dc_city as dc_city, DonationCenter.dc_state as dc_state, DonationCenter.dc_zipcode as dc_zipcode, DonationCenter.dc_latitude as dc_latitude, DonationCenter.dc_longitude as dc_longitude "+ 
                 "FROM Item " +
                 "JOIN WishlistItem ON Item.item_id = WishlistItem.item_id JOIN DonationCenter ON WishlistItem.dc_id = DonationCenter.dc_id " +
                 "WHERE Item.item_name = ?"
