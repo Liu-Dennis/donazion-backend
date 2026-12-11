@@ -98,6 +98,7 @@ export class ApiStack extends cdk.Stack {
     const editCategoryitem = mainResource.addResource('editCategoryItem')
     const pullItemName = mainResource.addResource('pullItemName')
     const pullDCName = mainResource.addResource('pullDCName')
+    const pullNonWishlistedItems = mainResource.addResource('pullNonWishlistedItems')
 
     // Add a POST method to the '/api/example' resource
     const example_lambda_fnc = new lambdaNodejs.NodejsFunction(this, 'ExampleFunction', {
@@ -319,6 +320,16 @@ export class ApiStack extends cdk.Stack {
       securityGroups: [securityGroup],
       timeout: Duration.seconds(15),
     })
+
+    const pullNonWishlistedItems_fcn = new lambdaNodejs.NodejsFunction(this, 'pullNonWishlistedItems', {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'handler',
+      entry: path.join(__dirname, 'pullNonWishlistedItems', 'pullNonWishlistedItemsLambda.mts'),
+      vpc: vpc,
+      environment: db_env,
+      securityGroups: [securityGroup],
+      timeout: Duration.seconds(3),
+    })
     
     //Authentication user protocals
     const auth = new apigw.CognitoUserPoolsAuthorizer(this, 'DonazionUserAuthorizer', {
@@ -418,6 +429,11 @@ export class ApiStack extends cdk.Stack {
     })
 
     pullDCName.addMethod('GET', new apigw.LambdaIntegration(pullDCName_fcn), {
+    })
+
+    pullNonWishlistedItems.addMethod('POST', new apigw.LambdaIntegration(pullNonWishlistedItems_fcn), {
+      authorizer: auth,
+      authorizationType: apigw.AuthorizationType.COGNITO
     })
   }
 }
