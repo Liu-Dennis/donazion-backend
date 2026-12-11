@@ -96,7 +96,8 @@ export class ApiStack extends cdk.Stack {
     const addWishlistItem = mainResource.addResource('addWishlistItem')
     const removeWishlistItem = mainResource.addResource('removeWishlistItem')
     const editCategoryitem = mainResource.addResource('editCategoryItem')
-
+    const pullItemName = mainResource.addResource('pullItemName')
+    const pullDCName = mainResource.addResource('pullDCName')
 
     // Add a POST method to the '/api/example' resource
     const example_lambda_fnc = new lambdaNodejs.NodejsFunction(this, 'ExampleFunction', {
@@ -298,6 +299,26 @@ export class ApiStack extends cdk.Stack {
       securityGroups: [securityGroup],
       timeout: Duration.seconds(3),
     })
+
+    const pullItemName_fcn = new lambdaNodejs.NodejsFunction(this, 'pullItemName',{
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'handler',
+      entry: path.join(__dirname, 'pullItemName', 'pullItemNameLambda.mts'),
+      vpc: vpc,
+      environment: db_env,
+      securityGroups: [securityGroup],
+      timeout: Duration.seconds(15),
+    })
+
+    const pullDCName_fcn = new lambdaNodejs.NodejsFunction(this, 'pullDCName',{
+      runtime: lambda.Runtime.NODEJS_22_X,
+      handler: 'handler',
+      entry: path.join(__dirname, 'pullDCName', 'pullDCNameLambda.mts'),
+      vpc: vpc,
+      environment: db_env,
+      securityGroups: [securityGroup],
+      timeout: Duration.seconds(15),
+    })
     
     //Authentication user protocals
     const auth = new apigw.CognitoUserPoolsAuthorizer(this, 'DonazionUserAuthorizer', {
@@ -391,6 +412,12 @@ export class ApiStack extends cdk.Stack {
     editCategoryitem.addMethod('POST', new apigw.LambdaIntegration(editCategoryitem_fcn), {
       authorizer: auth,
       authorizationType: apigw.AuthorizationType.COGNITO
+    })
+
+    pullItemName.addMethod('GET', new apigw.LambdaIntegration(pullItemName_fcn), {
+    })
+
+    pullDCName.addMethod('GET', new apigw.LambdaIntegration(pullDCName_fcn), {
     })
   }
 }
